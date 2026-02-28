@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventario Quiosco - Mi Negocio</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+
+  <!-- CSS propio -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- Navigation -->
+  <nav class="bg-white shadow-sm sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-4">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center gap-3">
+          <i class="fas fa-store text-2xl text-indigo-600"></i>
+          <h1 class="text-xl font-semibold">Kiosco - Mi Negocio</h1>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Tabs -->
+  <div class="max-w-4xl mx-auto px-4 py-6">
+    <div class="flex gap-2 mb-6 overflow-x-auto">
+      <button onclick="showTab('dashboard')" class="tab-btn px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium">
+        <i class="fas fa-chart-line mr-2"></i>Dashboard
+      </button>
+      <button onclick="showTab('productos')" class="tab-btn px-4 py-2 rounded-lg bg-white text-gray-600 font-medium">
+        <i class="fas fa-box mr-2"></i>Productos
+      </button>
+      <button onclick="showTab('compras')" class="tab-btn px-4 py-2 rounded-lg bg-white text-gray-600 font-medium">
+        <i class="fas fa-shopping-cart mr-2"></i>Compras
+      </button>
+      <button onclick="showTab('ventas')" class="tab-btn px-4 py-2 rounded-lg bg-white text-gray-600 font-medium">
+        <i class="fas fa-cash-register mr-2"></i>Ventas
+      </button>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="dashboard" class="tab-content">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-4 rounded-2xl shadow-sm">
+          <p class="text-sm text-gray-500">Gastos</p>
+          <p id="totalGastos" class="text-xl font-bold text-red-600">$0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm">
+          <p class="text-sm text-gray-500">Ingresos</p>
+          <p id="totalIngresos" class="text-xl font-bold text-green-600">$0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm">
+          <p class="text-sm text-gray-500">Ganancia</p>
+          <p id="ganancia" class="text-xl font-bold text-indigo-600">$0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm">
+          <p class="text-sm text-gray-500">Valor Inventario</p>
+          <p id="valorInventario" class="text-xl font-bold text-amber-600">$0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-sm">
+        <h3 class="font-semibold mb-4">Stock Bajo</h3>
+        <div id="lowStock" class="grid md:grid-cols-2 gap-3">
+          <p class="text-emerald-600">¡Todo en orden! ✅</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Productos Tab -->
+    <div id="productos" class="tab-content">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Productos en Existencia</h2>
+        <button onclick="showModal('modalProducto')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">
+          <i class="fas fa-plus mr-2"></i>Agregar
+        </button>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <table class="w-full">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="p-4 text-left">Producto</th>
+              <th class="p-4 text-right">Existencia</th>
+              <th class="p-4 text-right">Vendidos Hoy</th>
+              <th class="p-4 text-center">Fecha</th>
+              <th class="p-4 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaProductos">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Compras Tab -->
+    <div id="compras" class="tab-content">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Compras</h2>
+        <button onclick="showModal('modalCompra')" class="bg-red-600 text-white px-4 py-2 rounded-lg">
+          <i class="fas fa-plus mr-2"></i>Nueva Compra
+        </button>
+      </div>
+      <div id="listaCompras" class="space-y-3">
+      </div>
+    </div>
+
+    <!-- Ventas Tab -->
+    <div id="ventas" class="tab-content">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Ventas</h2>
+        <button onclick="showModal('modalVenta')" class="bg-green-600 text-white px-4 py-2 rounded-lg">
+          <i class="fas fa-plus mr-2"></i>Nueva Venta
+        </button>
+      </div>
+      <div id="listaVentas" class="space-y-3">
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Producto -->
+  <div id="modalProducto" class="modal fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md mx-4">
+      <h3 class="text-lg font-semibold mb-4">Nuevo Producto</h3>
+      <div class="space-y-4">
+        <input id="prodNombre" type="text" placeholder="Producto" 
+               class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+        <input id="prodStock" type="number" placeholder="Existencia" 
+               class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+        <div class="flex gap-3">
+          <button onclick="agregarProducto()" class="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-medium">
+            Guardar
+          </button>
+          <button onclick="hideModal('modalProducto')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Compra -->
+  <div id="modalCompra" class="modal fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md mx-4">
+      <h3 class="text-lg font-semibold mb-4">Nueva Compra</h3>
+      <div class="space-y-4">
+        <input id="compraProducto" type="text" placeholder="Producto" 
+               class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-red-500 outline-none">
+        <input id="compraCantidad" type="number" placeholder="Cantidad" value="1"
+               class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-red-500 outline-none">
+        <input id="compraPrecio" type="number" placeholder="Precio total" 
+               class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-red-500 outline-none">
+        <div class="flex gap-3">
+          <button onclick="agregarCompra()" class="flex-1 bg-red-600 text-white py-3 rounded-xl font-medium">
+            Registrar Compra
+          </button>
+          <button onclick="hideModal('modalCompra')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Venta -->
+  <div id="modalVenta" class="modal fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md mx-4">
+      <h3 class="text-lg font-semibold mb-4">Nueva Venta</h3>
+      <div class="space-y-4">
+        <input id="ventaProducto" type="text" placeholder="Producto" 
+               class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-500 outline-none">
+        <input id="ventaCantidad" type="number" placeholder="Cantidad" value="1"
+               class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-500 outline-none">
+        <input id="ventaPrecio" type="number" placeholder="Precio total" 
+               class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-green-500 outline-none">
+        <div class="flex gap-3">
+          <button onclick="agregarVenta()" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-medium">
+            Registrar Venta
+          </button>
+          <button onclick="hideModal('modalVenta')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="js/storage.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/productos.js"></script>
+  <script src="js/compras.js"></script>
+  <script src="js/ventas.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
